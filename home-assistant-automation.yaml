@@ -1,0 +1,32 @@
+# Automatisation Home Assistant : envoie les températures au widget toutes les 30 min.
+# Paramètres → Automatisations → Créer → ⋮ Modifier en YAML → coller.
+# Ajouter / retirer / renommer une pièce = modifier la liste "pieces" (8 max).
+
+alias: Widget Android - Températures
+description: Envoie les températures à l'appli Températures Maison (sans notification visible)
+mode: single
+triggers:
+  - trigger: time_pattern
+    minutes: /30
+  - trigger: homeassistant
+    event: start
+variables:
+  pieces:
+    - [Extérieur, sensor.t01_temperature]
+    - [Salon, sensor.t02_temperature]
+    - [Chambre, sensor.t03_temperature]
+    - [Cuisine, sensor.t04_temperature]
+    # - [Pièce 5, sensor.txx_temperature]
+    # - [Pièce 6, sensor.txx_temperature]
+    # - [Pièce 7, sensor.txx_temperature]
+    # - [Pièce 8, sensor.txx_temperature]
+  donnees: >-
+    {% for p in pieces %}{{ p[0] }}={{ states(p[1]) }}{{ '|' if not loop.last }}{% endfor %}
+actions:
+  - action: notify.mobile_app_tel_julien_pixel_8_pro
+    data:
+      message: command_broadcast_intent
+      data:
+        intent_package_name: fr.julien.tempwidget
+        intent_action: fr.julien.temperatures
+        intent_extras: "data:{{ donnees }}"
