@@ -1,6 +1,8 @@
 # Automatisation Home Assistant : envoie les températures au widget toutes les 30 min.
 # Paramètres → Automatisations → Créer → ⋮ Modifier en YAML → coller.
-# Ajouter / retirer / renommer une pièce = modifier la liste "pieces" (8 max).
+# Ajouter / retirer / renommer / réordonner une pièce = modifier la liste "pieces".
+# Nombre de pièces libre : le widget s'adapte (colonnes selon la largeur, défilement si besoin).
+# Pas de virgule, deux-points ni point-virgule dans les noms.
 
 alias: Widget Android - Températures
 description: Envoie les températures à l'appli Températures Maison (sans notification visible)
@@ -14,12 +16,14 @@ variables:
   pieces:
     - [Extérieur, sensor.t01_temperature]
     - [Salon, sensor.t02_temperature]
-    - [Chambre, sensor.t03_temperature]
     - [Cuisine, sensor.t04_temperature]
-    # - [Pièce 5, sensor.txx_temperature]
-    # - [Pièce 6, sensor.txx_temperature]
-    # - [Pièce 7, sensor.txx_temperature]
-    # - [Pièce 8, sensor.txx_temperature]
+    - [Ch. Célestine, sensor.t03_temperature]
+    - [Ch. Parents, sensor.t07_temperature]
+    - [Bureau Julien, sensor.t00_temperature]
+    - [Bureau Émilie, sensor.t12_temperature]
+    - [Cellier, sensor.t06_temperature]
+    - [Chaudière, sensor.t05_temperature]
+    - [Zone technique, sensor.t11_temperature]
   donnees: >-
     {% for p in pieces %}{{ p[0] }}={{ states(p[1]) }}{{ '|' if not loop.last }}{% endfor %}
 actions:

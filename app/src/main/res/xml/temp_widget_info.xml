@@ -9,6 +9,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_temp"
-    android:previewLayout="@layout/widget_temp"
     android:description="@string/widget_desc"
     android:widgetCategory="home_screen" />

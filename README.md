@@ -1,6 +1,6 @@
 # Températures Maison
 
-Widget Android qui affiche jusqu'à 8 températures envoyées par Home Assistant,
+Widget Android qui affiche autant de températures que voulu envoyées par Home Assistant,
 sans accès à distance (ni Tailscale, ni port ouvert) et sans notification visible.
 
 Circuit : HA (toutes les 30 min) → app Home Assistant du téléphone

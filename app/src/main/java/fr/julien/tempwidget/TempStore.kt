@@ -8,10 +8,9 @@ import java.util.Locale
 
 /**
  * Stocke la dernière trame reçue de Home Assistant.
- * Format attendu : "Extérieur=8.2|Salon=19.8|Cuisine=20.4" (8 pièces max).
+ * Format attendu : "Extérieur=8.2|Salon=19.8|Cuisine=20.4" (nombre de pièces libre).
  */
 object TempStore {
-    const val MAX_ROWS = 8
     private const val PREFS = "temps"
     private const val KEY_DATA = "data"
     private const val KEY_TS = "ts"
@@ -23,7 +22,7 @@ object TempStore {
             .commit()
     }
 
-    /** Liste (nom de pièce, température formatée), au plus 8 éléments. */
+    /** Liste (nom de pièce, température formatée), dans l'ordre envoyé par HA. */
     fun items(ctx: Context): List<Pair<String, String>> {
         val data = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_DATA, null) ?: return emptyList()
@@ -31,7 +30,7 @@ object TempStore {
             val i = part.indexOf('=')
             if (i <= 0) null
             else part.substring(0, i).trim() to format(part.substring(i + 1).trim())
-        }.take(MAX_ROWS)
+        }
     }
 
     /** Heure de la dernière réception : "14h30", ou "12/12 14h30" si ce n'est pas aujourd'hui. */

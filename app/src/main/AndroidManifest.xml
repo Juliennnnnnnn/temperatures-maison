@@ -26,6 +26,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- Fournit les lignes de la liste du widget. -->
+        <service
+            android:name=".TempWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <!-- Le widget d'écran d'accueil. -->
         <receiver
             android:name=".TempWidget"

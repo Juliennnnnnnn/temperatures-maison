@@ -6,52 +6,44 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.view.View
+import android.net.Uri
 import android.widget.RemoteViews
 
 class TempWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        val views = build(context)
-        ids.forEach { manager.updateAppWidget(it, views) }
+        ids.forEach { manager.updateAppWidget(it, build(context, it)) }
+        manager.notifyAppWidgetViewDataChanged(ids, R.id.grid)
     }
 
     companion object {
-        private val ROWS = intArrayOf(
-            R.id.row1, R.id.row2, R.id.row3, R.id.row4,
-            R.id.row5, R.id.row6, R.id.row7, R.id.row8
-        )
-        private val NAMES = intArrayOf(
-            R.id.name1, R.id.name2, R.id.name3, R.id.name4,
-            R.id.name5, R.id.name6, R.id.name7, R.id.name8
-        )
-        private val VALUES = intArrayOf(
-            R.id.value1, R.id.value2, R.id.value3, R.id.value4,
-            R.id.value5, R.id.value6, R.id.value7, R.id.value8
-        )
 
-        fun build(context: Context): RemoteViews {
+        @Suppress("DEPRECATION")
+        fun build(context: Context, widgetId: Int): RemoteViews {
             val rv = RemoteViews(context.packageName, R.layout.widget_temp)
-            val items = TempStore.items(context)
-
-            for (i in 0 until TempStore.MAX_ROWS) {
-                if (i < items.size) {
-                    rv.setViewVisibility(ROWS[i], View.VISIBLE)
-                    rv.setTextViewText(NAMES[i], items[i].first)
-                    rv.setTextViewText(VALUES[i], items[i].second)
-                } else {
-                    rv.setViewVisibility(ROWS[i], View.GONE)
-                }
-            }
-            rv.setViewVisibility(R.id.empty, if (items.isEmpty()) View.VISIBLE else View.GONE)
             rv.setTextViewText(R.id.maj, TempStore.lastUpdate(context))
 
-            // Toucher le widget ouvre l'appli.
-            val pi = PendingIntent.getActivity(
-                context, 0, Intent(context, MainActivity::class.java),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            // Liste des capteurs : autant de lignes que reçues de HA, défilable si besoin.
+            val svc = Intent(context, TempWidgetService::class.java).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+            }
+            rv.setRemoteAdapter(R.id.grid, svc)
+            rv.setEmptyView(R.id.grid, R.id.empty)
+
+            // Toucher le widget (en-tête ou une ligne) ouvre l'appli.
+            val open = Intent(context, MainActivity::class.java)
+            rv.setOnClickPendingIntent(
+                R.id.header,
+                PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE)
             )
-            rv.setOnClickPendingIntent(R.id.root, pi)
+            rv.setPendingIntentTemplate(
+                R.id.grid,
+                PendingIntent.getActivity(
+                    context, 1, open,
+                    PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                )
+            )
             return rv
         }
 
@@ -59,8 +51,8 @@ class TempWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, TempWidget::class.java))
             if (ids.isEmpty()) return
-            val views = build(context)
-            ids.forEach { manager.updateAppWidget(it, views) }
+            ids.forEach { manager.updateAppWidget(it, build(context, it)) }
+            manager.notifyAppWidgetViewDataChanged(ids, R.id.grid)
         }
     }
 }
